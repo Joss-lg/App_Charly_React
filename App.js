@@ -23,6 +23,7 @@ import {
 } from './src/context/NotificacionesContext';
 import { FavoritosProvider } from './src/context/FavoritosContext';
 import AppNavigator from './src/navigation/AppNavigator';
+import ErrorBoundary from './src/components/ErrorBoundary';
 import { configurarNotificaciones } from './src/lib/recordatorios';
 
 // ¿La app corre dentro de Expo Go? (ahí no se puede personalizar el splash)
@@ -163,16 +164,18 @@ function Root() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <DatosProvider>
-          <NotificacionesProvider>
-            <FavoritosProvider>
-              <Root />
-            </FavoritosProvider>
-          </NotificacionesProvider>
-        </DatosProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <DatosProvider>
+            <NotificacionesProvider>
+              <FavoritosProvider>
+                <Root />
+              </FavoritosProvider>
+            </NotificacionesProvider>
+          </DatosProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }

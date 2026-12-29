@@ -4,6 +4,7 @@
 
 import { useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { IconoInicio, IconoPromos } from './IconosTab';
 import { IconoDelivery } from './IconosExtra';
 import { IconoChevron } from './IconosUI';
@@ -19,8 +20,10 @@ export default function PromoCard({ promo, onPress }) {
   const aplicaHoy = promo.dia !== null && promo.dia === new Date().getDay();
   const Icono = ICONOS_PROMO[promo.icono] ?? ((p) => <IconoPromos {...p} activo />);
 
-  const presionar = () =>
+  const presionar = () => {
+    Haptics.selectionAsync().catch(() => {});
     Animated.spring(escala, { toValue: 0.96, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+  };
   const soltar = () =>
     Animated.spring(escala, { toValue: 1, useNativeDriver: true, speed: 20, bounciness: 8 }).start();
 

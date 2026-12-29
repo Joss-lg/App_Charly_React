@@ -108,6 +108,8 @@ export function DatosProvider({ children }) {
 
   const descargar = useCallback(async () => {
     if (!supabaseConfigurado) {
+      // Error visible en pantalla (el aviso "sin red" del Home lo usa)
+      setError('Faltan las llaves de Supabase en el archivo .env');
       if (DEPURAR) Alert.alert('Supabase', 'Faltan las llaves en .env (URL o clave vacías).');
       return;
     }
