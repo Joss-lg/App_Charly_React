@@ -133,13 +133,24 @@ export function DatosProvider({ children }) {
         ? sucs.data.map(convertirSucursal)
         : [sucursalLocal];
 
+      // Los tamaños vienen una fila por sucursal (misma lista en todas): se dejan únicos
+      // por nombre para que el selector no muestre duplicados.
+      const tamanosUnicos = [];
+      const vistos = new Set();
+      tams.data.forEach((t) => {
+        const clave = (t.nombre ?? '').trim().toLowerCase();
+        if (!clave || vistos.has(clave)) return;
+        vistos.add(clave);
+        tamanosUnicos.push(t);
+      });
+
       const nuevos = {
         productos: prods.data.map(convertirProducto),
         promociones: promos.data.map(convertirPromocion),
         sucursales: listaSucursales,
         sucursal: listaSucursales[0],
         notificaciones: notifs.data.map(convertirNotificacion),
-        tamanos: tams.data.map(convertirTamano),
+        tamanos: tamanosUnicos.map(convertirTamano),
       };
 
       setDatos(nuevos);

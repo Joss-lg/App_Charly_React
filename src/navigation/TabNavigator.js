@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNotificaciones } from '../context/NotificacionesContext';
 import { useDatos } from '../context/DatosContext';
-import TabBarPizzetos from '../components/TabBarPizzetos';
+import TabBarCharly from '../components/TabBarCharly';
 import HomeScreen from '../screens/HomeScreen';
 import PromocionesScreen from '../screens/PromocionesScreen';
 import SucursalesScreen from '../screens/SucursalesScreen';
@@ -15,7 +15,7 @@ export default function TabNavigator() {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBarPizzetos {...props} />}
+      tabBar={(props) => <TabBarCharly {...props} />}
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="Inicio" component={HomeScreen} />

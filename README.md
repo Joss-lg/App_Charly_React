@@ -1,7 +1,7 @@
-# App Pizzeto's
+# App Charly Pizza
 
-App móvil informativa de **Pizzeto's** ("La pizza de tu vida"), hecha con React Native, Expo y Supabase.
-Muestra el menú, los paquetes y la sucursal. Los pedidos se hacen por teléfono, WhatsApp o en sucursal.
+App móvil informativa de **Charly Pizza**, hecha con React Native, Expo y Supabase.
+Muestra el menú, los paquetes y las sucursales. Los pedidos se hacen por teléfono, WhatsApp o en sucursal.
 
 ## Qué necesitas tener instalado
 
@@ -14,8 +14,8 @@ Muestra el menú, los paquetes y la sucursal. Los pedidos se hacen por teléfono
 1. Descarga el proyecto:
 
    ```
-   git clone https://github.com/Joss-lg/App-Pizzetos_React.git
-   cd App-Pizzetos_React
+   git clone https://github.com/Joss-lg/App_Charly_React.git
+   cd App_Charly_React
    ```
 
 2. Instala todos los paquetes (ya vienen listados en `package.json`):
@@ -64,5 +64,5 @@ git push origin main
 - **No corras `npm audit fix --force`.** Los avisos de "vulnerabilities" al instalar son normales en Expo; ese comando rompe la app.
 - Para instalar un paquete nuevo usa `npx expo install nombre-del-paquete` (no `npm install`), así se instala la versión compatible con Expo.
 - **Notificaciones:** en iPhone funcionan con Expo Go. En **Android con Expo Go no hay notificaciones** (Expo las quitó desde el SDK 53); la app funciona normal, solo sin ellas. En la app final (build con EAS) funcionan en los dos.
-- **Contenido:** la app solo muestra lo que aparece en https://pizzetos.com.mx. Los productos, precios y fotos se editan en Supabase.
+- **Contenido:** los productos, precios, fotos y sucursales se editan en Supabase.
 - Si la app "no se actualiza": cierra la terminal con `Ctrl + C`, corre `npx expo start -c`, cierra Expo Go por completo y vuelve a escanear el QR.

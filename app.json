@@ -38,7 +38,8 @@
           "icon": "./assets/notification-icon.png",
           "color": "#E31E24"
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

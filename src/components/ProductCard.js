@@ -270,10 +270,17 @@ function ProductCard({ producto, posicion = -1, animarAl = null }) {
               />
             </Animated.View>
 
-            {/* Badge oferta */}
+            {/* Badge oferta (flama) */}
             {producto.oferta && (
               <View style={styles.badgeOferta}>
                 <Ionicons name="flame" size={9} color="#FFFFFF" />
+              </View>
+            )}
+
+            {/* Badge 2x1 en pizzas (abajo a la izquierda, no choca con el corazón) */}
+            {producto.categoria === 'Pizzas' && (
+              <View style={styles.badge2x1}>
+                <Text style={styles.badge2x1Texto}>2×1</Text>
               </View>
             )}
           </View>
@@ -432,6 +439,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
+  },
+  badge2x1: {
+    position: 'absolute',
+    bottom: -2,
+    left: -2,
+    backgroundColor: COLORES.primario,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  badge2x1Texto: {
+    color: '#FFFFFF',
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 10,
+    letterSpacing: 0.3,
   },
 
   // ── Info derecha ──

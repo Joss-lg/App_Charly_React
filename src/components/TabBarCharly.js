@@ -1,5 +1,5 @@
-// src/components/TabBarPizzetos.js
-// Barra de pestañas flotante (el nombre del archivo se quedó del proyecto original).
+// src/components/TabBarCharly.js
+// Barra de pestañas flotante de Charly Pizza.
 // - iPhone: Liquid Glass en claro y vidrio esmerilado en oscuro. Android: fondo sólido.
 // - Cápsula del color de la marca que se desliza con rebote al cambiar de pestaña.
 // - Desliza el dedo sobre la barra y la cápsula te sigue como una lupa
@@ -156,7 +156,7 @@ function Indicador({ modoOscuro }) {
   );
 }
 
-export default function TabBarPizzetos({ state, descriptors, navigation }) {
+export default function TabBarCharly({ state, descriptors, navigation }) {
   const { modoOscuro } = useTema();
   const insets = useSafeAreaInsets();
   const [anchoItem, setAnchoItem] = useState(0);

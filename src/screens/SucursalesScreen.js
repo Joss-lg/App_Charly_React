@@ -304,7 +304,7 @@ export default function SucursalesScreen() {
         <Animated.View style={{ opacity: aparicion }}>
           {/* ── CARRUSEL DE FOTOS DE LA SUCURSAL ── */}
           <View style={styles.hero} onLayout={alMedirCarrusel}>
-            {medidas.ancho > 0 && (
+            {medidas.ancho > 0 && fotos.length > 0 && (
               <ScrollView
                 ref={carruselRef}
                 horizontal
@@ -333,6 +333,17 @@ export default function SucursalesScreen() {
                   />
                 ))}
               </ScrollView>
+            )}
+
+            {/* Sin fotos (Supabase vacío): logo centrado, para no dejar un rectángulo negro */}
+            {fotos.length === 0 && (
+              <View style={styles.heroVacio}>
+                <Image
+                  source={require('../../assets/charly-logo.png')}
+                  style={styles.heroVacioLogo}
+                  contentFit="contain"
+                />
+              </View>
             )}
 
             {/* Todo lo de encima no estorba al deslizar (pointerEvents="none") */}
@@ -506,6 +517,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#1A1A1A',
   },
+  heroVacio: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#FFF5F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  heroVacioLogo: { width: '55%', height: '55%', opacity: 0.85 },
   heroTextos: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   heroMarca: { color: COLORES.primarioClaro, fontFamily: 'Poppins_600SemiBold', fontSize: 10, letterSpacing: 3 },
   heroNombre: { color: '#FFF', fontFamily: 'Poppins_700Bold', fontSize: 22, lineHeight: 28 },

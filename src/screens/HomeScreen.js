@@ -20,6 +20,7 @@ import HeroBanner from '../components/HeroBanner';
 import PromoCard from '../components/PromoCard';
 import FiltrosCategorias from '../components/FiltrosCategorias';
 import ProductCard from '../components/ProductCard';
+import SkeletonCard from '../components/SkeletonCard';
 import TarjetaTamano from '../components/TarjetaTamano';
 import AlertaPaquetes from '../components/AlertaPaquetes';
 import { esPaqueteDePromos } from '../data/paquetes';
@@ -53,11 +54,19 @@ function coincide(producto, palabras) {
   return palabras.every((palabra) => texto.includes(palabra));
 }
 
+// Saludo según la hora (06-12 mañana, 12-19 tarde, resto noche)
+function saludoHora() {
+  const h = new Date().getHours();
+  if (h >= 6 && h < 12) return '¡Buenos días!';
+  if (h >= 12 && h < 19) return '¡Buenas tardes!';
+  return '¡Buenas noches!';
+}
+
 export default function HomeScreen() {
   const { tema, modoOscuro, toggleTema } = useTema();
   const { favoritos } = useFavoritos();
   const {
-    productos, promociones, tamanos, recargar, error, cargando,
+    productos, promociones, tamanos, sucursal, recargar, error, cargando,
   } = useDatos();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -273,12 +282,47 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* ── HEADER ROJO ── */}
-        <View style={styles.header}>
+        {/* ── HEADER CON GRADIENTE Y CURVA (estilo Rappi) ── */}
+        <LinearGradient
+          colors={DEGRADADO_LOGO}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
+        >
+          {/* Fila superior: pin de sucursal + botones */}
+          <View style={styles.headerFilaTop}>
+            <TouchableOpacity
+              style={styles.sucursalPill}
+              onPress={() => navigation.navigate('Sucursales')}
+              activeOpacity={0.7}
+            >
+              <View style={styles.pinCirculo}>
+                <IconoPin color="#FFFFFF" size={12} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.pinEtiqueta}>TU SUCURSAL</Text>
+                <Text style={styles.pinNombre} numberOfLines={1}>
+                  {sucursal?.nombre || 'Elige una sucursal'}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.9)" />
+            </TouchableOpacity>
 
-          {/* Logotipo centrado */}
-          <View style={styles.headerLogoWrap}>
-            <View style={styles.logoCircle}>
+            <TouchableOpacity
+              style={styles.botonRedondo}
+              onPress={toggleTema}
+              activeOpacity={0.7}
+              accessibilityLabel={modoOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            >
+              {modoOscuro
+                ? <Ionicons name="sunny" size={19} color="#FFFFFF" />
+                : <Ionicons name="moon" size={18} color="#FFFFFF" />}
+            </TouchableOpacity>
+          </View>
+
+          {/* Saludo */}
+          <View style={styles.headerSaludoFila}>
+            <View style={styles.logoChico}>
               <Image
                 source={LOGO}
                 style={styles.logoImagen}
@@ -286,40 +330,20 @@ export default function HomeScreen() {
                 accessibilityLabel={`Logo de ${MARCA.nombre}`}
               />
             </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.saludoHola}>{saludoHora()}</Text>
+              <Text style={styles.saludoAntojo}>¿Qué se te antoja hoy?</Text>
+            </View>
           </View>
+        </LinearGradient>
 
-          {/* Botones centrados debajo del logo */}
-          <View style={styles.headerBotones}>
-            {/* Botón modo claro/oscuro */}
-            <TouchableOpacity
-              style={styles.botonRedondo}
-              onPress={toggleTema}
-              activeOpacity={0.7}
-            >
-              {modoOscuro
-                ? <Ionicons name="moon" size={18} color="#FFFFFF" />
-                : <Ionicons name="sunny" size={19} color="#FFFFFF" />}
-            </TouchableOpacity>
-
-            {/* Botón sucursales */}
-            <TouchableOpacity
-              style={styles.sucursalBtn}
-              onPress={() => navigation.navigate('Sucursales')}
-              activeOpacity={0.7}
-            >
-              <IconoPin color="#FFFFFF" size={14} />
-              <Text style={styles.sucursalTexto}>Sucursales</Text>
-            </TouchableOpacity>
-          </View>
-
-        </View>
-
-        {/* ── BARRA DE BÚSQUEDA (debajo del header, fondo del tema) ── */}
+        {/* ── BUSCADOR FLOTANTE (encima del borde del header) ── */}
         <View style={[styles.searchWrapper, { backgroundColor: fondoBuscador }]}>
           <View
             style={[
               styles.searchBox,
-              { backgroundColor: fondoCajaBusqueda },
+              styles.searchBoxFlotante,
+              { backgroundColor: modoOscuro ? '#2A2A2A' : '#FFFFFF' },
               buscadorActivo && styles.searchBoxActivo,
             ]}
           >
@@ -394,9 +418,21 @@ export default function HomeScreen() {
           <HeroBanner />
           {promociones.length > 0 && (
             <View style={styles.seccion}>
-              <View style={styles.seccionHeader}>
-                <Text style={[styles.seccionTitulo, { color: tema.texto }]}>PROMOCIONES</Text>
-                <View style={styles.lineaMarca} />
+              <View style={styles.seccionHeaderBig}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.seccionTituloBig, { color: tema.texto }]}>Promociones</Text>
+                  <Text style={[styles.seccionSub, { color: tema.textoSecundario }]}>
+                    Lo más pedido esta semana
+                  </Text>
+                </View>
+                <Pressable
+                  onPress={() => navigation.navigate('Promos')}
+                  hitSlop={8}
+                  style={({ pressed }) => [styles.verTodas, pressed && { opacity: 0.6 }]}
+                >
+                  <Text style={styles.verTodasTexto}>Ver todas</Text>
+                  <Ionicons name="chevron-forward" size={14} color={ROJO} />
+                </Pressable>
               </View>
               <View style={styles.promosRow}>
                 {promociones.slice(0, 2).map((promo) => (
@@ -407,6 +443,59 @@ export default function HomeScreen() {
                   />
                 ))}
               </View>
+            </View>
+          )}
+
+          {/* ── TUS FAVORITOS (carrusel horizontal) ── */}
+          {favoritos.length > 0 && (
+            <View style={styles.seccion}>
+              <View style={styles.seccionHeaderBig}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.seccionTituloBig, { color: tema.texto }]}>Tus favoritos</Text>
+                  <Text style={[styles.seccionSub, { color: tema.textoSecundario }]}>
+                    {favoritos.length} {favoritos.length === 1 ? 'producto guardado' : 'productos guardados'}
+                  </Text>
+                </View>
+                <Pressable
+                  onPress={() => cambiarCategoria('Favoritos')}
+                  hitSlop={8}
+                  style={({ pressed }) => [styles.verTodas, pressed && { opacity: 0.6 }]}
+                >
+                  <Text style={styles.verTodasTexto}>Ver todos</Text>
+                  <Ionicons name="chevron-forward" size={14} color={ROJO} />
+                </Pressable>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.favoritosFila}
+              >
+                {productosInicio
+                  .filter((p) => favoritos.includes(p.id))
+                  .slice(0, 10)
+                  .map((p) => (
+                    <Pressable
+                      key={p.id}
+                      onPress={() => navigation.navigate('ProductoDetalle', { id: p.id })}
+                      style={({ pressed }) => [
+                        styles.favoritoMini,
+                        { backgroundColor: tema.card },
+                        pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+                      ]}
+                    >
+                      <Image
+                        source={{ uri: p.imagen }}
+                        style={styles.favoritoFoto}
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
+                      />
+                      <Text style={[styles.favoritoNombre, { color: tema.texto }]} numberOfLines={1}>
+                        {p.nombre}
+                      </Text>
+                      <Text style={styles.favoritoPrecio}>${p.precio}</Text>
+                    </Pressable>
+                  ))}
+              </ScrollView>
             </View>
           )}
         </View>
@@ -472,7 +561,14 @@ export default function HomeScreen() {
 
         {/* Lista de productos */}
         <View style={styles.productos}>
-          {productosFiltrados.length === 0 && (
+          {/* Mientras llega el menú: tarjetas esqueleto en vez de texto plano */}
+          {productos.length === 0 && !sinConexion && (
+            <View style={{ marginTop: 10 }}>
+              {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
+            </View>
+          )}
+
+          {productosFiltrados.length === 0 && !(productos.length === 0 && !sinConexion) && (
             <View style={styles.sinResultados}>
               <View style={[styles.circuloVacio, { backgroundColor: tema.card }]}>
                 <Ionicons name={vacio.icono} size={34} color={ROJO} />
@@ -550,85 +646,109 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   oculto: { display: 'none' },
 
-  // ── HEADER ROJO ──
+  // ── HEADER CON GRADIENTE Y CURVA (Rappi-style) ──
   header: {
-    alignItems: 'center',           // todo centrado horizontalmente
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 18,
-    backgroundColor: ROJO,
+    paddingTop: 12,
+    paddingBottom: 36,              // extra padding abajo porque el buscador se enciema
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
   },
-  // Contenedor del logo (centrado)
-  headerLogoWrap: {
+  headerFilaTop: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     marginBottom: 14,
   },
-  logoCircle: {
-    width: 72,                      // más grande al estar solo
-    height: 72,
-    borderRadius: 36,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 5,
-    borderWidth: 2.5,
-    borderColor: 'rgba(255,255,255,0.6)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  logoImagen: {
-    width: '100%',
-    height: '100%',
-  },
-  // Fila de botones debajo del logo
-  headerBotones: {
+  sucursalPill: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 10,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 22,
+    paddingLeft: 6,
+    paddingRight: 14,
+    paddingVertical: 6,
+  },
+  pinCirculo: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  pinEtiqueta: {
+    color: 'rgba(255,255,255,0.75)',
+    fontFamily: 'Poppins_600SemiBold',
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  pinNombre: {
+    color: '#FFFFFF',
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 13,
+    marginTop: -1,
   },
   botonRedondo: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40, height: 40, borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center', alignItems: 'center',
   },
-  sucursalBtn: {
+  headerSaludoFila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    height: 36,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    gap: 12,
   },
-  sucursalTexto: {
+  logoChico: {
+    width: 52, height: 52, borderRadius: 26,
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    justifyContent: 'center', alignItems: 'center',
+    padding: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.5)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+  logoImagen: { width: '100%', height: '100%' },
+  saludoHola: {
+    color: 'rgba(255,255,255,0.9)',
     fontFamily: 'Poppins_600SemiBold',
     fontSize: 12,
+  },
+  saludoAntojo: {
     color: '#FFFFFF',
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 20,
+    lineHeight: 24,
+    marginTop: 2,
   },
 
-  // ── BUSCADOR ──
+  // ── BUSCADOR FLOTANTE (encima del header curvo) ──
   searchWrapper: {
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: 0,
     paddingBottom: 10,
+    marginTop: -26,                 // enciema sobre la curva del header
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 18,
     paddingHorizontal: 14,
-    height: 46,
+    height: 52,
     gap: 10,
     borderWidth: 1.5,
     borderColor: 'transparent',
+  },
+  searchBoxFlotante: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 8,
   },
   searchBoxActivo: { borderColor: ROJO },
   searchInput: { flex: 1, fontSize: 13, padding: 0 },
@@ -656,9 +776,60 @@ const styles = StyleSheet.create({
   seccion: { marginTop: 20, paddingHorizontal: 16 },
   seccionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   seccionTitulo: { fontFamily: 'Poppins_700Bold', fontSize: 13, letterSpacing: 1 },
+  seccionHeaderBig: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  seccionTituloBig: {
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 20,
+    letterSpacing: -0.3,
+  },
+  seccionSub: {
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 12,
+    marginTop: -2,
+  },
+  verTodas: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingLeft: 8,
+  },
+  verTodasTexto: {
+    color: ROJO,
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 12,
+  },
   lineaMarca: { flex: 1, height: 2, backgroundColor: ROJO, marginLeft: 10, borderRadius: 2 },
   contadorTexto: { fontFamily: 'Poppins_400Regular', fontSize: 11, marginBottom: 4, marginTop: 2 },
   promosRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  favoritosFila: { gap: 10, paddingTop: 12, paddingBottom: 6, paddingRight: 4 },
+  favoritoMini: {
+    width: 130,
+    borderRadius: 16,
+    padding: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  favoritoFoto: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 12,
+    marginBottom: 6,
+    backgroundColor: '#EEE',
+  },
+  favoritoNombre: { fontFamily: 'Poppins_600SemiBold', fontSize: 12 },
+  favoritoPrecio: {
+    color: ROJO,
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 13,
+    marginTop: 2,
+  },
   tamanosFila: { gap: 10, paddingTop: 10, paddingBottom: 8 },
   subFiltros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   subFiltro: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6 },

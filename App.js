@@ -1,5 +1,5 @@
 // App.js
-// - Mantiene el splash (logo de Pizzeto's) hasta que las fuentes Poppins están listas
+// - Mantiene el splash (logo de Charly Pizza) hasta que las fuentes Poppins están listas
 //   y la primera pantalla ya se dibujó; luego lo quita (con desvanecido en la app instalada).
 // - Al tocar una notificación, abre la pantalla de su destino (también con la app cerrada).
 
